@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courses malines, l’app Android</title>
+<meta name="description" content="Donne ton budget : l’app choisit tes repas et fait la liste de courses la moins chère.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#bfe3ff">
+<meta property="og:title" content="Courses malines">
+<meta property="og:description" content="Donne ton budget : l’app choisit tes repas et fait la liste de courses la moins chère.">
+<meta property="og:image" content="https://leo-laulan.github.io/courses-malines/icone-512.png">
+<link rel="icon" href="icone-48.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--encre:#1f1b3d;--doux:#65627e;--corail:#ff5a52;--corail-pale:#ffe7e4;--menthe:#24b98a;--bloc:#f6f5fc;--route:#5b567f;--ressort:cubic-bezier(.3,1.7,.5,1)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:#fff;color:var(--encre);font:400 18px/1.5 Outfit,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--encre);outline-offset:3px;border-radius:12px}
+h1,h2,h3{font-weight:600;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+
+/* La route */
+.scene{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(#bfe3ff,#fff0dd)}
+.scene>*{position:absolute}
+.soleil{top:36px;right:max(28px,12vw);width:66px;height:66px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 13px #ffd36b47}
+.nuages{top:30px;left:max(12px,14vw);width:250px;animation:vogue 17s ease-in-out infinite alternate}
+.loin,.pres,.ligne-route{left:0;width:calc(100% + 360px);background-repeat:repeat-x}
+.loin{bottom:34px;height:176px;background-image:url(loin.svg);animation:defile 26s linear infinite}
+.pres{bottom:34px;height:150px;background-image:url(pres.svg);animation:defile 11s linear infinite}
+.route{left:0;right:0;bottom:0;height:78px;background:var(--route)}
+.ligne-route{bottom:50px;height:4px;opacity:.45;background-image:linear-gradient(90deg,#fff 50%,transparent 50%);background-size:60px 4px;animation:defile 11s linear infinite}
+.caddie{left:50%;bottom:44px;width:clamp(236px,64vw,310px);translate:-50% 0;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pers{transition:transform .8s var(--ressort)}
+.pers.ciel{transform:translate(0,-420px)!important;transition:none}
+.danse{animation:danse 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.oeil{animation:cligne 4s infinite;transform-box:fill-box;transform-origin:center}
+.roue{animation:roule 1.1s linear infinite;transform-box:fill-box;transform-origin:center}
+.cahot{animation:cahot .55s ease-in-out infinite alternate}
+.choc{animation:choc .5s .28s ease-out}
+@keyframes danse{from{transform:rotate(-5deg) scaleY(.97)}to{transform:rotate(5deg) scaleY(1.04)}}
+@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes roule{to{transform:rotate(360deg)}}
+@keyframes cahot{to{transform:translateY(-3px)}}
+@keyframes choc{35%{transform:translateY(9px) scaleY(.94)}70%{transform:translateY(-4px)}}
+@keyframes defile{to{transform:translateX(-360px)}}
+@keyframes vogue{to{transform:translateX(46px)}}
+
+/* La feuille qui passe devant la route, comme dans l'app */
+main{position:relative;margin-top:-34px;padding-top:34px;border-radius:34px 34px 0 0;background:#fff}
+.large{width:min(100% - 48px,1060px);margin-inline:auto}
+.intro{display:grid;gap:40px;align-items:center}
+h1{font-size:clamp(42px,11vw,72px);letter-spacing:-.04em}
+.intro p{max-width:30ch;margin-top:12px;font-size:clamp(20px,5vw,23px);line-height:1.35}
+.telecharger{display:flex;align-items:center;justify-content:center;width:100%;max-width:400px;min-height:64px;margin-top:26px;padding:0 32px;border-radius:32px;background:var(--corail);color:#fff;font-size:21px;font-weight:700;text-decoration:none;transition:transform .2s,background .3s}
+.telecharger:hover{background:#f4483f}
+.telecharger:active{transform:scale(.96)}
+.telecharger:focus-visible{border-radius:32px}
+.telecharger.parti{background:#127a59}
+.intro .infos{max-width:none;margin-top:14px;font-size:16px;line-height:1.5;color:var(--doux)}
+.intro .iphone{margin-top:20px;padding:14px 18px;border-radius:20px;background:var(--corail-pale);font-size:17px}
+.scan{display:none}
+
+.installer{margin-top:64px}
+h2{font-size:clamp(28px,7vw,38px)}
+ol{list-style:none;padding:0;margin-top:26px;display:grid;gap:24px;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;gap:4px 16px}
+ol li::before{content:counter(n);grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--corail-pale);font-size:20px;font-weight:700;transition:background .3s,color .3s}
+ol li.fait::before{content:"";background:var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/30px no-repeat}
+ol h3{align-self:center;min-height:44px;display:flex;align-items:center;font-size:21px}
+ol p{max-width:52ch;color:var(--doux)}
+.aide{margin-top:34px;border-radius:28px;background:var(--bloc);padding:6px 22px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 0;font-size:18px;font-weight:600;line-height:1.25;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border:solid var(--corail);border-width:0 3px 3px 0;rotate:45deg;translate:0 -3px;transition:rotate .25s,translate .25s}
+details[open] summary::after{rotate:225deg;translate:0 3px}
+details p{max-width:62ch;padding-bottom:20px;color:var(--doux)}
+details+details{border-top:2px solid #e9e7f4}
+
+/* Les écrans */
+.ecrans{margin-top:72px;padding:52px 0 60px;background:#d6e9ff}
+.rang{display:grid;grid-auto-flow:column;grid-auto-columns:min(250px,70vw);gap:26px;margin-top:28px;padding:4px max(24px,calc((100% - 1060px)/2)) 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:24px}
+figure{scroll-snap-align:start}
+.tel{display:block;width:100%;height:auto;aspect-ratio:504/1092;border:8px solid #15132b;border-radius:40px;background:#15132b}
+figcaption{margin-top:16px;color:#143d78}
+figcaption b{display:block;font-size:20px;font-weight:600;line-height:1.2}
+
+footer{padding:44px 0 56px;color:var(--doux);font-size:16px}
+footer p{max-width:70ch}
+footer p+p{margin-top:12px}
+
+@media(min-width:860px){
+  .scene{height:clamp(340px,50svh,480px)}
+  main{padding-top:52px}
+  .intro{grid-template-columns:1fr auto}
+  .scan{display:grid;grid-template-columns:148px 200px;gap:24px;align-items:center;padding:26px;border-radius:34px;background:var(--bloc)}
+  .scan svg,.scan img{display:block;width:148px;height:148px}
+  .scan b{font-size:21px;font-weight:600;line-height:1.2}
+  .scan span{display:block;margin-top:8px;font-size:16px;color:var(--doux)}
+  .installer{display:grid;grid-template-columns:1fr 1fr;gap:26px 64px;margin-top:84px}
+  .installer h2{grid-column:1/-1}
+  ol,.aide{margin-top:0}
+  .aide{align-self:start}
+  .rang{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="car" x2="1" y2="1"><stop stop-color="#ffa24a"/><stop offset="1" stop-color="#f4711f"/></linearGradient>
+<linearGradient id="tom" x2=".7" y2="1"><stop stop-color="#ff7566"/><stop offset="1" stop-color="#e8323c"/></linearGradient>
+<linearGradient id="avo" x2=".7" y2="1"><stop stop-color="#5fae52"/><stop offset="1" stop-color="#2f7d43"/></linearGradient>
+<linearGradient id="avi" x2=".5" y2="1"><stop stop-color="#f3f7b5"/><stop offset="1" stop-color="#cfe57c"/></linearGradient>
+<linearGradient id="fro" x2=".6" y2="1"><stop stop-color="#ffdc6b"/><stop offset="1" stop-color="#f9b52c"/></linearGradient>
+<linearGradient id="pai" x2=".3" y2="1"><stop stop-color="#f0b96b"/><stop offset="1" stop-color="#c97a33"/></linearGradient>
+<linearGradient id="lai" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dbe6ff"/></linearGradient>
+<linearGradient id="cad" x2="0" y2="1"><stop stop-color="#7a76ff"/><stop offset="1" stop-color="#4a45d6"/></linearGradient>
+</defs></svg>
+<div class="scene" aria-hidden="true">
+  <div class="soleil"></div>
+  <svg class="nuages" viewBox="30 40 230 100" fill="#fff"><path d="M36 76a17 17 0 0 1 30-12a21 21 0 0 1 38 5a14 14 0 0 1 3 27H46a15 15 0 0 1-10-20Z"/><path d="M196 122a12 12 0 0 1 22-7a15 15 0 0 1 27 5a10 10 0 0 1 1 18h-42a10 10 0 0 1-8-16Z" opacity=".8"/></svg>
+  <div class="loin"></div>
+  <div class="pres"></div>
+  <div class="route"></div>
+  <div class="ligne-route"></div>
+  <svg class="caddie" id="caddie" viewBox="-130 -140 240 234"></svg>
+</div>
+
+<main>
+  <section class="large intro">
+    <div>
+      <h1>Courses malines</h1>
+      <p>Donne ton budget : l’app choisit tes repas et fait la liste de courses la moins chère.</p>
+      <a class="telecharger" id="telecharger" href="https://github.com/Leo-Laulan/courses-malines/releases/latest/download/courses-malines.apk">Télécharger l’app</a>
+      <p class="infos">Android 7 ou plus récent, <span id="taille">38 Mo</span>.<br>Version <span id="version">0.1.0</span> du <span id="date">26 décembre 2026</span>.<br>Sans compte, sans pub.</p>
+      <p class="iphone" id="iphone" hidden>Tu es sur un iPhone : l’app existe seulement pour Android.</p>
+    </div>
+    <div class="scan">
+      <img src="qr.svg" alt="QR code vers cette page">
+      <div><b>Scanne avec ton téléphone</b><span>La page s’ouvre dessus, prête à télécharger.</span></div>
+    </div>
+  </section>
+
+  <section class="large installer">
+    <h2>Installer en trois étapes</h2>
+    <ol>
+      <li id="etape1"><h3>Télécharge le fichier</h3><p id="etat" role="status">Ton navigateur peut prévenir que ce type de fichier est risqué. Il le fait pour toute app hors Play Store : choisis de le garder.</p></li>
+      <li><h3>Ouvre courses-malines.apk</h3><p>Il est dans la notification de fin de téléchargement, ou dans le dossier Téléchargements.</p></li>
+      <li><h3>Autorise, puis installe</h3><p>Android demande si ton navigateur peut installer des applis. Active l’autorisation, reviens en arrière et appuie sur Installer.</p></li>
+    </ol>
+    <div class="aide">
+      <details><summary>Mon Samsung bloque l’installation</summary><p>C’est le Bloqueur automatique. Ouvre Paramètres, puis Sécurité et confidentialité, puis Bloqueur automatique, et désactive-le. Installe l’app, puis réactive-le.</p></details>
+      <details><summary>Play Protect affiche un avertissement</summary><p>Google ne connaît pas encore cette app, car elle n’est pas sur le Play Store. Tu peux la faire analyser avant de l’installer.</p></details>
+      <details><summary>Passer à une nouvelle version</summary><p>Télécharge-la ici et installe-la par-dessus l’ancienne. Tes réglages et ta liste restent en place.</p></details>
+    </div>
+  </section>
+
+  <section class="ecrans">
+    <h2 class="large">Du budget au caddie</h2>
+    <div class="rang" tabindex="0" role="group" aria-label="Captures de l’app">
+      <figure><img class="tel" src="captures/budget.webp" width="504" height="1092" loading="lazy" alt="Écran du budget : 45 € pour 3 jours et 2 personnes"><figcaption><b>Tu fixes le budget</b>Avec le nombre de jours, de personnes et de repas.</figcaption></figure>
+      <figure><img class="tel" src="captures/menus.webp" width="504" height="1092" loading="lazy" alt="Écran des repas : trois menus à 10,79 €, 11,89 € et 18,29 €"><figcaption><b>Tu compares les menus</b>Un plat ne te plaît pas ? Un appui et il change.</figcaption></figure>
+      <figure><img class="tel" src="captures/liste.webp" width="504" height="1092" loading="lazy" alt="Écran de la liste, rangée par rayon, avec un caddie qui se remplit"><figcaption><b>Tu coches en magasin</b>La liste est rangée par rayon, le caddie se remplit.</figcaption></figure>
+      <figure><img class="tel" src="captures/recettes.webp" width="504" height="1092" loading="lazy" alt="Écran des recettes, en grille de cartes colorées"><figcaption><b>Tu cuisines</b>239 recettes, aux quantités de ta tablée.</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="large">
+  <p>Les prix sont des estimations : le ticket de caisse peut être différent. App indépendante, sans lien avec les enseignes.</p>
+  <p>Recettes adaptées de <a href="https://fr.wikibooks.org/wiki/Livre_de_cuisine">Wikilivres</a>, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA</a>. Prix calculés avec <a href="https://prices.openfoodfacts.org/">Open Prices</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>, et l’Insee.</p>
+</footer>
+
+<script>
+const visage=(x,y,e=8,d=0)=>`<g transform="translate(${x} ${y})"><ellipse cx="${-e-6}" cy="8" rx="4.6" ry="2.9" fill="#ff6f7d" opacity=".5"/><ellipse cx="${e+6}" cy="8" rx="4.6" ry="2.9" fill="#ff6f7d" opacity=".5"/><g class="oeil" style="animation-delay:${-d}s"><ellipse cx="${-e}" rx="3.7" ry="4.7" fill="#2a1f3d"/><ellipse cx="${e}" rx="3.7" ry="4.7" fill="#2a1f3d"/><circle cx="${-e+1.3}" cy="-1.7" r="1.5" fill="#fff"/><circle cx="${e+1.3}" cy="-1.7" r="1.5" fill="#fff"/></g><path d="M-4.6 5.4Q0 11.5 4.6 5.4Z" fill="#8c2438" stroke="#2a1f3d" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+const D={
+carotte:`<path d="M-1-34C-8-60-24-66-29-58C-26-46-12-38-1-33Z" fill="#3fae5a"/><path d="M1-34C10-58 26-62 30-54C26-43 12-37 1-33Z" fill="#3fae5a"/><path d="M0-32C-12-60-3-80 3-81C12-74 10-50 2-32Z" fill="#5fcc72"/><path d="M-24-22C-25-44 25-44 24-22C23 10 9 52 0 57C-9 52-23 10-24-22Z" fill="url(#car)"/><path d="M-15-29C-11-34-4-36 1-36" stroke="#fff" stroke-width="4" opacity=".45" fill="none" stroke-linecap="round"/><path d="M-20 8h10M17 18h-9M-13 28h7" stroke="#d95d12" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`+visage(0,-13,8,1),
+tomate:`<path d="M0-26C24-34 38-16 36 4C34 25 18 33 0 33C-18 33-34 25-36 4C-38-16-24-34 0-26Z" fill="url(#tom)"/><path d="M-26-9C-25-17-20-22-14-23" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/><path d="M0-24C-8-35-20-34-25-29C-18-20-8-19 0-24C-6-14-4-10-1-7C4-12 5-18 0-24C8-18 19-20 25-28C18-35 7-34 0-24Z" fill="#46b45f"/><path d="M0-25Q1-36 7-40" stroke="#2f8a48" stroke-width="4.4" fill="none" stroke-linecap="round"/>`+visage(0,6,10,2.2),
+avocat:`<path d="M0-50C17-50 20-24 28-6C40 20 25 46 0 46C-25 46-40 20-28-6C-20-24-17-50 0-50Z" fill="url(#avo)"/><path d="M0-42C12-42 14-20 21-3C31 18 19 39 0 39C-19 39-31 18-21-3C-14-20-12-42 0-42Z" fill="url(#avi)"/><circle cy="21" r="13.5" fill="#9a5b32"/><ellipse cx="-4.5" cy="15.5" rx="4" ry="3" fill="#fff" opacity=".4"/>`+visage(0,-12,7,.4),
+fromage:`<path d="M-38 0L18-34C34-32 40-14 40 0Z" fill="#ffe99a"/><path d="M-38 0H40V24Q40 31 33 31H-31Q-38 31-38 24Z" fill="url(#fro)"/><circle cx="29" cy="21" r="5.5" fill="#e79a14" opacity=".55"/><circle cx="-29" cy="23" r="4" fill="#e79a14" opacity=".55"/><ellipse cx="13" cy="-15" rx="7" ry="4.4" fill="#f3c64a"/>`+visage(-1,11,9,1.6),
+pain:`<path d="M-15-62C-15-80 15-80 15-62V52C15 66-15 66-15 52Z" fill="url(#pai)"/><path d="M-10-50L9-58M-10-34L10-43M-9 27L10 18M-9 43L10 34" stroke="#fbe0b0" stroke-width="5.5" stroke-linecap="round"/>`+visage(0,-13,6,2.7),
+lait:`<path d="M-24-28L-12-52H12L24-28Z" fill="#8fb8ff"/><rect x="-13" y="-62" width="26" height="12" rx="4" fill="#5e8ff0"/><path d="M-24-28H24V42Q24 48 18 48H-18Q-24 48-24 42Z" fill="url(#lai)"/><path d="M-24 18C-12 9-8 27 4 19C12 13 18 14 24 19V42Q24 48 18 48H-18Q-24 48-24 42Z" fill="#6ea0f7"/>`+visage(0,-10,8,3.5),
+};
+const roue=x=>`<g transform="translate(${x} 76)"><g class="roue"><circle r="14" fill="#2a2547"/><circle r="6.5" fill="#fff"/><path d="M0-12V12M-12 0H12" stroke="#fff" stroke-width="2.4" opacity=".75"/></g></g>`;
+const caddie=`<path d="M-84-30L-104-60H-122" stroke="#2a2547" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-84-30H88L70 40Q67 50 57 50H-55Q-65 50-68 40Z" fill="url(#cad)"/><path d="M-73 2H79M-68 27H74M-46-26L-38 46M-12-26V46M24-26L20 46M58-26L48 46" stroke="#fff" stroke-width="3.4" opacity=".32" stroke-linecap="round"/><rect x="-90" y="-37" width="184" height="13" rx="6.5" fill="#928fff"/><path d="M-52 50L-46 62H50L54 50" stroke="#2a2547" stroke-width="6" fill="none" stroke-linejoin="round"/>${roue(-44)}${roue(48)}<g transform="translate(2 12)">${visage(0,0,13,.9)}</g>`;
+
+// L'app elle-même, qui tombe dans le caddie quand on la télécharge.
+D.app='<rect x="-27" y="-46" width="54" height="92" rx="13" fill="#15132b"/><rect x="-21" y="-40" width="42" height="80" rx="8" fill="#ff5a52"/><path d="M-14-32H2" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>'+visage(0,-4,8,1.2);
+const place=[['pain',-52,-62,1.02,-12],['carotte',34,-58,1.05,10],['lait',-10,-62,.95,-3],['avocat',68,-46,.86,14],['tomate',-34,-40,.86,-6],['fromage',20,-36,.86,5],['app',2,-76,1,-7]];
+const caddieEl=document.getElementById('caddie');
+caddieEl.innerHTML=`<ellipse cy="86" rx="98" ry="8" fill="#1f1b3d" opacity=".25"/><g class="cahot"><g id="corps">${place.map(([n,x,y,s,r],i)=>`<g class="pers ciel" style="transform:translate(${x}px,${y}px) rotate(${r}deg) scale(${s})"><g class="danse" style="animation-delay:${-i*.31}s;animation-duration:${1+i*.09}s">${D[n]}</g></g>`).join('')}${caddie}</g></g>`;
+const pers=[...caddieEl.querySelectorAll('.pers')],corps=document.getElementById('corps');
+const choc=()=>{corps.classList.remove('choc');void corps.getBoundingClientRect();corps.classList.add('choc')};
+const tombe=i=>{pers[i].classList.add('ciel');void pers[i].getBoundingClientRect();pers[i].classList.remove('ciel');choc()};
+// À l'ouverture, les courses tombent une par une ; ensuite, un appui sur le caddie en relance une.
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(let i=0;i<6;i++)calme?pers[i].classList.remove('ciel'):setTimeout(tombe,250+i*230,i);
+let suivant=0;caddieEl.onclick=()=>tombe(suivant++%6);
+
+const bouton=document.getElementById('telecharger');
+bouton.onclick=()=>{
+  tombe(6);
+  bouton.classList.add('parti');bouton.textContent='Téléchargement lancé';
+  document.getElementById('etape1').classList.add('fait');
+  document.getElementById('etat').textContent='C’est parti. Quand le fichier est arrivé, passe à l’étape 2.';
+  setTimeout(()=>{bouton.classList.remove('parti');bouton.textContent='Télécharger à nouveau'},6000);
+};
+if(/iPhone|iPad/.test(navigator.userAgent))document.getElementById('iphone').hidden=false;
+
+// Version, date et taille suivent la dernière publication ; sinon le texte de la page suffit.
+fetch('https://api.github.com/repos/Leo-Laulan/courses-malines/releases/latest').then(r=>r.ok?r.json():Promise.reject()).then(r=>{
+  const f=r.assets.find(a=>a.name==='courses-malines.apk');if(!f)return;
+  document.getElementById('version').textContent=r.tag_name.replace(/^v/,'');
+  document.getElementById('date').textContent=new Date(r.published_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('taille').textContent=Math.round(f.size/1e6)+'\u00a0Mo';
+}).catch(()=>{});
+</script>
+</body>
+</html>
